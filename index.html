@@ -80,6 +80,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--good);outline-offse
 .pairs .g{color:var(--good)} .pairs .b{color:var(--bad)}
 .clear{align-self:flex-start;background:var(--tray);border:2px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .clear:hover{border-color:var(--pick)}
+/* barra do canteiro: aparece por baixo do tabuleiro no modo «Montar um canteiro» */
+.bedbar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.bedbar p{margin:0;font-weight:700}
+.bedbar .acts{display:flex;gap:8px;flex-wrap:wrap}
+.check{border:0;background:var(--good);color:var(--panel);border-radius:99px;padding:10px 18px;font-weight:700;font-size:1rem}
+.check:disabled{background:var(--line);color:var(--muted);cursor:default}
 
 /* tabuleiro de alvéolos */
 .tray{background:var(--tray);border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -166,6 +172,7 @@ footer a{color:inherit}
     <aside class="panel" id="panel" aria-live="polite"></aside>
     <section>
       <div class="tray" id="tray" role="group" aria-label="As 35 plantas"></div>
+      <div class="bedbar" id="bedbar" hidden></div>
     </section>
   </div>
 
@@ -283,7 +290,7 @@ function relSound(vals){
   else if(vals.includes(0)) Sound.play("doubt");
   else Sound.play("pick");
 }
-let mode="explore", sel=24, bed=[];
+let mode="explore", sel=24, bed=[], checked=false;
 
 // Ilustrações próprias para as plantas que não têm emoji.
 const SVG = {
@@ -358,6 +365,14 @@ function renderBed(){
     if(v===1) good.push(pair); else if(v===-1) bad.push(pair); else if(v===0) doubt.push(pair);
   }
   let verdict="";
+  if(!checked){
+    $("panel").innerHTML = `
+    <div><p class="eyebrow">O meu canteiro</p><h2 style="font-size:1.5rem;margin-top:2px">Que plantas pomos juntas?</h2></div>
+    <div class="bed">${bed.length?bed.map(i=>`<button type="button" class="slot" data-rm="${i}" aria-label="Tirar ${PLANTS[i].n}">${icon(PLANTS[i])}${PLANTS[i].n} <span class="x" aria-hidden="true">✕</span></button>`).join(""):""}</div>
+    <p class="hint">${bed.length<2?"Toca nas plantas do tabuleiro para as juntar (de 2 a 6).":"Quando estiver pronto, carrega em «Ver compatibilidade»."}</p>`;
+    $("panel").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ bed=bed.filter(i=>i!==+b.dataset.rm); checked=false; Sound.play("out"); render(); }));
+    return;
+  }
   if(bed.length<2) verdict=`<div class="verdict mid">Escolhe pelo menos duas plantas no tabuleiro.</div>`;
   else if(bad.length) verdict=`<div class="verdict ko">Atenção: ${bad.length===1?"há um par":"há "+bad.length+" pares"} que não se dá bem neste canteiro.</div>`;
   else if(good.length) verdict=`<div class="verdict ok">Bom canteiro! Nenhuma destas plantas se prejudica e ${good.length===1?"um par ajuda-se":good.length+" pares ajudam-se"}.</div>`;
@@ -374,15 +389,17 @@ function renderBed(){
       ${good.map(([a,b])=>`<li><span class="s g">✓</span><span>${nm(a)} e ${nm(b)} dão-se bem.</span></li>`).join("")}
     </ul>`:""}
     ${bed.length?`<button type="button" class="clear" id="clear"><span aria-hidden="true">↺</span> Começar de novo</button>`:""}`;
-  $("panel").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ bed=bed.filter(i=>i!==+b.dataset.rm); Sound.play("out"); render(); }));
-  const c=$("clear"); c && c.addEventListener("click",()=>{ bed=[]; Sound.play("out"); render(); });
+  $("panel").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ bed=bed.filter(i=>i!==+b.dataset.rm); checked=false; Sound.play("out"); render(); }));
+  const c=$("clear"); c && c.addEventListener("click",()=>{ bed=[]; checked=false; Sound.play("out"); render(); });
 }
 
 function tap(i){
   if(mode==="explore"){ if(i!==sel) relSound([REL[sel][i]]); sel=i; }
   else {
+    // No canteiro: só junta ou tira a planta; o resultado aparece com «Ver compatibilidade».
     if(bed.includes(i)){ bed=bed.filter(x=>x!==i); Sound.play("out"); }
-    else if(bed.length<6){ relSound(bed.map(j=>REL[i][j])); bed.push(i); }
+    else if(bed.length<6){ bed.push(i); Sound.play("pick"); }
+    checked=false; render(); return;
   }
   render();
   // Em ecrãs estreitos o painel fica por baixo do tabuleiro: mostrá-lo depois de tocar
@@ -391,12 +408,27 @@ function tap(i){
     $("panel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
   }
 }
-function render(){ renderTray(); mode==="explore"?renderExplore():renderBed(); }
+function renderBar(){
+  const b=$("bedbar");
+  if(mode!=="bed"){ b.hidden=true; return; }
+  b.hidden=false;
+  const n=bed.length;
+  b.innerHTML=`<p>${n===0?"Nenhuma planta escolhida":n===1?"1 planta escolhida":n+" plantas escolhidas"}${n>=6?" (máximo)":""}</p>
+    <div class="acts">${n?`<button type="button" class="clear" id="barClear"><span aria-hidden="true">↺</span> Limpar</button>`:""}
+    <button type="button" class="check" id="check" ${n<2?"disabled":""}>Ver compatibilidade</button></div>`;
+  const c=$("barClear"); c && c.addEventListener("click",()=>{ bed=[]; checked=false; Sound.play("out"); render(); });
+  $("check").addEventListener("click",()=>{
+    checked=true; render();
+    const vals=[]; for(let x=0;x<bed.length;x++) for(let y=x+1;y<bed.length;y++) vals.push(REL[bed[x]][bed[y]]);
+    relSound(vals);
+    if(matchMedia("(max-width:760px)").matches) $("panel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  });
+}
+function render(){ renderTray(); mode==="explore"?renderExplore():renderBed(); renderBar(); }
 function setMode(m){
   mode=m;
   $("tExplore").setAttribute("aria-selected",String(m==="explore"));
   $("tBed").setAttribute("aria-selected",String(m==="bed"));
-  if(m==="bed" && !bed.length) bed=[24,9,10]; // exemplo: tomate, cebola e cenoura
   render();
 }
 $("tExplore").addEventListener("click",()=>setMode("explore"));
