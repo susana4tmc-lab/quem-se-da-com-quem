@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* Layout: a seed-tray grid of 31 plants (shown in alphabetical order) on the right; the chosen plant (or the bed being planned) on the left, with its friends in green and the plants it should stay away from in red. */
+/* Layout: a seed-tray grid of 33 plants (shown in alphabetical order) on the right; the chosen plant (or the bed being planned) on the left, with its friends in green and the plants it should stay away from in red. */
 :root{
   --bg:#f3efe4; --panel:#fffdf7; --ink:#2e2418; --muted:#6f6352; --line:#ddd3bf;
   --good:#3f7d3a; --good-soft:#dcebd5;
@@ -102,6 +102,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--good);outline-offse
 .hero .mono{width:56px;height:56px;font-size:1.4rem}
 .chips .mono,.bed .mono{width:1.4rem;height:1.4rem;font-size:.62rem}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin:6px 2px 0}
+/* a legenda ocupa os alvéolos vazios da última fila (versão curta quando sobram só 1 ou 2); se a fila estiver cheia, vai para uma fila própria */
+.tray .legend.short{flex-direction:column;flex-wrap:nowrap}
+.tray .legend{margin:0;align-content:center;gap:3px 14px;padding:4px 8px;line-height:1.25}
 .legend b{font-weight:800}
 .legend .g{color:var(--good)} .legend .b{color:var(--bad)}
 
@@ -126,6 +129,7 @@ footer a{color:inherit}
   .cell{padding:6px 1px 5px;border-width:2px}
   .cell .nm{font-size:.66rem;letter-spacing:-.01em;overflow-wrap:normal}
   .mono{width:1.8rem;height:1.8rem;font-size:.85rem}
+  .tray .legend{font-size:.72rem;gap:2px 10px;padding:2px 4px}
 }
 @media (max-height:620px) and (min-width:761px){
   .wrap{padding-block:8px 14px;gap:8px}
@@ -161,13 +165,7 @@ footer a{color:inherit}
   <div class="main">
     <aside class="panel" id="panel" aria-live="polite"></aside>
     <section>
-      <div class="tray" id="tray" role="group" aria-label="As 31 plantas"></div>
-      <div class="legend" aria-hidden="true">
-        <span><b class="g">✓</b> dão-se bem: plantar juntas</span>
-        <span><b class="b">✗</b> não se dão: plantar afastadas</span>
-        <span><b>?</b> as fontes não concordam</span>
-        <span>sem marca: as fontes não indicam relação</span>
-      </div>
+      <div class="tray" id="tray" role="group" aria-label="As 33 plantas"></div>
     </section>
   </div>
 
@@ -176,7 +174,7 @@ footer a{color:inherit}
     <h3 class="eyebrow" id="refsT">Referências</h3>
     <ul>
       <li>Município de Oeiras. (2023). <i>Quadro consociações de plantas</i> [Documento PDF]. Oeiras: Câmara Municipal de Oeiras (Oeiras Valley). Fonte principal das relações entre as 25 hortícolas.</li>
-      <li>Fontes das relações do manjericão, calêndula, capuchinha, alecrim, borragem e milho, e dos pares em que as fontes não concordam (Abóbora e Couves, Ervilha e Feijão):
+      <li>Fontes das relações do manjericão, calêndula, capuchinha, alecrim, borragem, milho e funcho, e dos pares marcados com «?», em que as fontes não concordam:
         <ul>
           <li>Bund für Umwelt und Naturschutz Deutschland (BUND, Federação Alemã para o Ambiente e a Proteção da Natureza). (2026). <i>Mischkultur: Gute und schlechte Nachbarn</i> [Consociação: bons e maus vizinhos]. Berlim: BUND. Disponível em: <a href="https://www.bund.net/fileadmin/user_upload_bund/publikationen/naturnahes-gaertnern/Mischkultur-Gemuese-BUND.pdf" target="_blank" rel="noopener">https://www.bund.net/fileadmin/user_upload_bund/publikationen/naturnahes-gaertnern/Mischkultur-Gemuese-BUND.pdf</a></li>
           <li>Hoidal, N. (2026). <i>Companion planting in home gardens</i> [revisto em 2026]. Saint Paul, Minnesota, Estados Unidos: University of Minnesota Extension (serviço de extensão da Universidade do Minnesota). Disponível em: <a href="https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens" target="_blank" rel="noopener">https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens</a></li>
@@ -213,19 +211,32 @@ const PLANTS = [
   {n:"Capuchinha",e:"🌺",t:"Atrai os pulgões para si e poupa as plantas vizinhas."},
   {n:"Alecrim",m:"Al",t:"Afasta insetos com o seu cheiro."},
   {n:"Borragem",m:"Bo",t:"Chama os polinizadores, sobretudo para junto do morangueiro."},
-  {n:"Milho",e:"🌽",t:"Serve de tutor: o feijão trepa pelo pé de milho."}
+  {n:"Milho",e:"🌽",t:"Serve de tutor: o feijão trepa pelo pé de milho."},
+  {n:"Funcho",m:"Fu",t:"Dá-se mal com quase todas as hortícolas: as fontes aconselham plantá-lo num canto à parte. As flores chamam insetos úteis."},
+  {n:"Couve-roxa",m:"CR",t:"É uma couve: dá-se com as mesmas plantas que as couves."}
 ];
 // Ordem de apresentação no tabuleiro: alfabética.
 const ORDER = PLANTS.map((p,i)=>i).sort((a,b)=>PLANTS[a].n.localeCompare(PLANTS[b].n,"pt"));
 // Relações entre as 25 hortícolas (índices 0–24): Quadro Consociações de Plantas (Município de Oeiras, 2023).
+// Couve-roxa (índice 32): mesmas relações que as Couves. Funcho (31): ATTRA, UC Davis e PBH.
 // Relações das ervas, flores e milho (índices 25–30): fontes indicadas nas Referências (ATTRA, UC Davis, BUND, Embrapa, PBH, Oregon State, Minnesota, Hortas Urbanas de Setúbal).
 // [a, b, v]: v = 1 dão-se bem, -1 não se dão, 0 as fontes não concordam (explicado em DOUBT).
-const PAIRS = [[0,2,1],[0,4,-1],[0,5,-1],[0,6,-1],[0,7,-1],[0,8,-1],[0,9,-1],[0,10,-1],[0,11,0],[0,12,-1],[0,13,1],[0,14,-1],[0,15,1],[0,16,1],[0,17,1],[0,19,-1],[0,22,-1],[0,23,-1],[1,2,1],[1,3,1],[1,5,1],[1,6,1],[1,7,1],[1,8,-1],[1,9,1],[1,10,1],[1,11,-1],[1,13,1],[1,14,1],[1,15,1],[1,16,1],[1,17,1],[1,18,1],[1,19,-1],[1,20,1],[1,22,-1],[1,24,1],[2,4,1],[2,6,1],[2,7,1],[2,8,1],[2,10,1],[2,11,1],[2,12,1],[2,13,-1],[2,14,1],[2,15,-1],[2,16,-1],[2,17,-1],[2,18,1],[2,19,1],[2,21,1],[2,23,1],[2,24,1],[3,7,-1],[3,9,1],[3,10,1],[3,11,1],[3,13,-1],[3,14,1],[3,15,-1],[3,16,-1],[3,17,-1],[3,18,1],[3,24,1],[4,5,1],[4,6,-1],[4,7,-1],[4,8,1],[4,9,1],[4,11,1],[4,12,-1],[4,13,1],[4,15,1],[4,16,1],[4,17,1],[4,19,-1],[4,20,-1],[4,21,-1],[4,23,-1],[4,24,-1],[5,7,1],[5,8,1],[5,12,-1],[5,13,1],[5,14,1],[5,15,1],[5,16,1],[5,17,1],[5,20,1],[5,22,1],[5,24,-1],[6,14,1],[6,15,-1],[6,16,1],[6,17,1],[6,21,1],[6,23,0],[6,24,-1],[7,8,1],[7,9,1],[7,11,1],[7,12,-1],[7,14,1],[7,16,-1],[7,17,-1],[7,18,1],[7,20,1],[7,21,1],[7,22,-1],[7,23,1],[7,24,1],[8,9,-1],[8,13,1],[8,18,-1],[8,20,1],[8,21,-1],[8,22,-1],[9,10,1],[9,11,1],[9,12,1],[9,13,-1],[9,15,-1],[9,16,-1],[9,17,-1],[9,18,1],[9,20,1],[9,21,1],[9,23,1],[9,24,1],[10,12,-1],[10,13,1],[10,15,1],[10,16,1],[10,17,1],[10,21,1],[10,22,1],[10,23,1],[10,24,1],[11,13,1],[11,14,1],[11,15,1],[11,16,1],[11,17,1],[11,18,-1],[11,20,1],[11,21,-1],[11,22,1],[11,24,-1],[12,13,1],[12,15,1],[12,16,1],[12,17,1],[13,15,-1],[13,16,0],[13,17,1],[13,19,1],[13,20,1],[13,21,-1],[13,22,1],[13,24,-1],[14,15,1],[14,16,1],[14,17,1],[14,18,1],[14,19,1],[14,22,1],[14,23,1],[14,24,1],[15,16,1],[15,17,1],[15,19,-1],[15,20,1],[15,21,1],[15,22,1],[16,18,1],[16,19,1],[16,20,1],[16,21,-1],[16,22,1],[16,24,1],[17,18,1],[17,19,1],[17,20,1],[17,21,-1],[17,22,1],[17,24,1],[18,22,1],[18,23,-1],[19,22,-1],[19,24,-1],[20,21,1],[20,22,-1],[20,24,-1],[21,23,-1],[21,24,1],[22,24,1],[23,24,-1],[24,25,1],[21,25,1],[6,25,1],[4,25,1],[22,27,1],[0,27,1],[12,27,1],[24,27,1],[20,27,1],[13,27,1],[16,27,1],[17,27,1],[11,27,1],[8,27,1],[10,28,1],[24,28,1],[11,28,1],[8,28,1],[19,28,1],[13,28,1],[16,28,1],[17,28,1],[0,29,1],[12,29,1],[18,29,1],[24,29,1],[20,29,1],[16,30,1],[17,30,1],[20,30,1],[13,30,1],[4,30,1],[0,30,1],[12,30,1],[1,30,1],[22,30,1],[23,30,1],[19,30,1],[24,30,-1],[7,30,-1],[11,30,-1]];
+const PAIRS = [[0,2,1],[0,4,-1],[0,5,-1],[0,6,-1],[0,7,-1],[0,8,-1],[0,9,-1],[0,10,-1],[0,11,0],[0,12,-1],[0,13,1],[0,14,-1],[0,15,1],[0,16,1],[0,17,1],[0,19,-1],[0,22,-1],[0,23,-1],[1,2,1],[1,3,1],[1,5,1],[1,6,1],[1,7,1],[1,8,-1],[1,9,1],[1,10,1],[1,11,-1],[1,13,1],[1,14,1],[1,15,1],[1,16,1],[1,17,1],[1,18,1],[1,19,-1],[1,20,1],[1,22,0],[1,24,1],[2,4,1],[2,6,1],[2,7,1],[2,8,1],[2,10,1],[2,11,1],[2,12,1],[2,13,-1],[2,14,1],[2,15,-1],[2,16,-1],[2,17,-1],[2,18,1],[2,19,1],[2,21,1],[2,23,1],[2,24,1],[3,7,0],[3,9,1],[3,10,1],[3,11,1],[3,13,-1],[3,14,1],[3,15,-1],[3,16,-1],[3,17,-1],[3,18,1],[3,24,1],[4,5,1],[4,6,-1],[4,7,-1],[4,8,1],[4,9,1],[4,11,1],[4,12,-1],[4,13,0],[4,15,1],[4,16,1],[4,17,1],[4,19,-1],[4,20,-1],[4,21,-1],[4,23,-1],[4,24,-1],[5,7,1],[5,8,1],[5,12,-1],[5,13,1],[5,14,1],[5,15,1],[5,16,1],[5,17,1],[5,20,1],[5,22,1],[5,24,-1],[6,14,1],[6,15,-1],[6,16,1],[6,17,1],[6,21,1],[6,23,0],[6,24,-1],[7,8,1],[7,9,1],[7,11,1],[7,12,-1],[7,14,1],[7,16,-1],[7,17,-1],[7,18,1],[7,20,1],[7,21,1],[7,22,-1],[7,23,1],[7,24,1],[8,9,0],[8,13,1],[8,18,-1],[8,20,1],[8,21,-1],[8,22,-1],[9,10,1],[9,11,1],[9,12,1],[9,13,-1],[9,15,-1],[9,16,-1],[9,17,-1],[9,18,1],[9,20,1],[9,21,1],[9,23,1],[9,24,1],[10,12,-1],[10,13,1],[10,15,1],[10,16,1],[10,17,1],[10,21,1],[10,22,1],[10,23,1],[10,24,1],[11,13,1],[11,14,1],[11,15,1],[11,16,1],[11,17,0],[11,18,-1],[11,20,1],[11,21,-1],[11,22,1],[11,24,-1],[12,13,1],[12,15,1],[12,16,1],[12,17,1],[13,15,-1],[13,16,0],[13,17,1],[13,19,1],[13,20,1],[13,21,-1],[13,22,1],[13,24,-1],[14,15,1],[14,16,1],[14,17,1],[14,18,1],[14,19,1],[14,22,1],[14,23,1],[14,24,1],[15,16,1],[15,17,1],[15,19,-1],[15,20,1],[15,21,1],[15,22,1],[16,18,1],[16,19,1],[16,20,1],[16,21,-1],[16,22,1],[16,24,1],[17,18,1],[17,19,1],[17,20,1],[17,21,-1],[17,22,1],[17,24,0],[18,22,1],[18,23,-1],[19,22,-1],[19,24,-1],[20,21,1],[20,22,0],[20,24,0],[21,23,-1],[21,24,1],[22,24,1],[23,24,-1],[24,25,1],[21,25,1],[6,25,1],[4,25,1],[22,27,1],[0,27,1],[12,27,1],[24,27,1],[20,27,1],[13,27,1],[16,27,1],[17,27,1],[11,27,1],[8,27,1],[10,28,1],[24,28,1],[11,28,1],[8,28,1],[19,28,1],[13,28,1],[16,28,1],[17,28,1],[0,29,1],[12,29,1],[18,29,1],[24,29,1],[20,29,1],[16,30,1],[17,30,1],[20,30,1],[13,30,1],[4,30,1],[0,30,1],[12,30,1],[1,30,1],[22,30,1],[23,30,1],[19,30,1],[24,30,-1],[7,30,-1],[11,30,-1],[24,31,-1],[10,31,-1],[30,31,-1],[19,31,-1],[0,32,0],[1,32,-1],[2,32,1],[3,32,1],[4,32,1],[7,32,1],[9,32,1],[13,32,1],[14,32,1],[15,32,1],[16,32,1],[17,32,0],[18,32,-1],[20,32,1],[21,32,-1],[22,32,1],[24,32,-1],[27,32,1],[28,32,1],[30,32,-1]];
 // Pares em que as fontes não concordam, com a explicação mostrada no quadro.
 const DOUBT = {
   "6-23":"o próprio quadro de Oeiras dá indicações contrárias",
   "0-11":"o quadro de Oeiras desaconselha, mas as outras fontes consultadas não as dão como incompatíveis (a abóbora alastra e pode tapar o sol às couves)",
-  "13-16":"o quadro de Oeiras e a tabela alemã da BUND (Federação Alemã para o Ambiente e a Proteção da Natureza) desaconselham, mas outras fontes e o Anexo J dão-nas como companheiras (são da mesma família e podem partilhar pragas)"
+  "13-16":"o quadro de Oeiras e a tabela alemã da BUND (Federação Alemã para o Ambiente e a Proteção da Natureza) desaconselham, mas outras fontes e o Anexo J dão-nas como companheiras (são da mesma família e podem partilhar pragas)",
+  "3-7":"o quadro de Oeiras desaconselha, mas a UC Davis (Universidade da Califórnia) e a ATTRA dão a beterraba como companheira da família da cebola",
+  "8-9":"o quadro de Oeiras desaconselha, mas a UC Davis e a ATTRA dão a família da couve e a da cebola como companheiras",
+  "11-17":"o quadro de Oeiras dá-as como companheiras, mas a UC Davis e a ATTRA desaconselham as couves junto do feijão de trepar",
+  "20-22":"o quadro de Oeiras desaconselha, mas a UC Davis e a ATTRA dão-nos como companheiros",
+  "1-22":"o quadro de Oeiras desaconselha, mas a UC Davis e a ATTRA dão-nos como companheiros",
+  "4-13":"o quadro de Oeiras dá-as como companheiras, mas a UC Davis desaconselha",
+  "20-24":"o quadro de Oeiras desaconselha, mas a UC Davis e a ATTRA dão-nos como companheiros",
+  "17-24":"o quadro de Oeiras dá-os como companheiros, mas a ATTRA desaconselha o tomate junto do feijão de trepar",
+  "0-32":"o quadro de Oeiras desaconselha, mas as outras fontes consultadas não as dão como incompatíveis (a abóbora alastra e pode tapar o sol às couves)",
+  "17-32":"o quadro de Oeiras dá-as como companheiras, mas a UC Davis e a ATTRA desaconselham as couves junto do feijão de trepar"
 };
 const doubtTxt=(a,b)=>DOUBT[Math.min(a,b)+"-"+Math.max(a,b)]||"as fontes não concordam";
 
@@ -273,6 +284,8 @@ let mode="explore", sel=24, bed=[];
 
 // Ilustrações próprias para as plantas que não têm emoji.
 const SVG = {
+"CR": "<svg viewBox='6 10 52 52'><circle cx='32' cy='36' r='24' fill='#5b2a6e'/><path d='M10 40c4-16 16-24 30-22 9 2 14 9 14 18-6-10-26-12-44 4z' fill='#7a3b8f'/><circle cx='34' cy='38' r='14' fill='#a65bbd'/><path d='M22 40c2-8 9-12 17-11 5 1 8 4 9 8-7-5-17-5-26 3z' fill='#c58ad6'/><path d='M34 52V30M34 40l-7-6M34 44l8-7' stroke='#ecd6f2' stroke-width='1.8' stroke-linecap='round' fill='none'/><path d='M12 46c4 6 10 10 18 12M52 46c-3 6-8 10-15 12' stroke='#45204f' stroke-width='2' fill='none' stroke-linecap='round'/></svg>",
+"Fu": "<svg viewBox='4 0 56 64'><path d='M32 34C30 22 26 12 18 4M32 34c0-12 1-22 4-32M32 34c3-11 9-20 18-27' stroke='#6aa84a' stroke-width='2.5' fill='none' stroke-linecap='round'/><g stroke='#8fc96a' stroke-width='1.5' stroke-linecap='round'><path d='M24 14l-5 1M22 9l-4-2M27 20l-5 2M35 10l-4-2M35 16l4-2M34 22l-4 0M42 14l-1-5M46 10l1-5M40 20l5 1'/></g><path d='M20 46c0-9 6-14 12-14s12 5 12 14c0 9-5 15-12 15s-12-6-12-15z' fill='#eef3d6'/><path d='M26 36c-3 5-3 16 1 23M38 36c3 5 3 16-1 23M32 34v26' stroke='#cbdba0' stroke-width='1.6' fill='none'/></svg>",
 "Al": "<svg viewBox='4 0 56 64'><path d='M32 62V6' stroke='#6b5a3a' stroke-width='3' stroke-linecap='round'/><g stroke='#3f6e3a' stroke-width='3.2' stroke-linecap='round'><path d='M31 54 18 50M33 54l13-4M31 46 17 41M33 46l14-5M31 38 19 32M33 38l12-6M31 30 21 24M33 30l10-6M31 22l-8-6M33 22l8-6M32 14l-5-6M32 14l5-6'/></g><g fill='#8a7bd1'><circle cx='20' cy='36' r='2.6'/><circle cx='45' cy='28' r='2.6'/><circle cx='24' cy='20' r='2.4'/><circle cx='42' cy='44' r='2.6'/><circle cx='32' cy='6' r='2.6'/></g></svg>",
 "Bo": "<svg viewBox='0 0 64 64'><path d='M32 62V40' stroke='#5d8f3a' stroke-width='3' stroke-linecap='round'/><path d='M31 56C20 58 10 52 8 44c10-2 19 3 23 12z' fill='#5d8f3a'/><path d='M33 52c10 2 19-3 22-11-10-2-18 2-22 11z' fill='#4a7d30'/><g fill='#3d6fd1' stroke='#2a4f9e' stroke-width='1'><path d='M32 24 26 4 38 4z'/><path d='M32 24 52 18 46 30z' /><path d='M32 24 46 40 34 40z'/><path d='M32 24 18 40 30 40z' transform='translate(0 0)'/><path d='M32 24 12 18 18 30z'/></g><circle cx='32' cy='24' r='5' fill='#2a2440'/><circle cx='32' cy='24' r='2' fill='#f2d35c'/></svg>",
 "AF": "<svg viewBox='4 0 56 64'><path d='M26 56 24 32h16l-2 24c0 3-3 5-6 5s-6-2-6-5z' fill='#f4f0dc'/><path d='M24 40h16l-.5-9h-15z' fill='#cfe3a0'/><path d='M27 58c-2 3-4 4-5 5M32 60v3M37 58c2 3 4 4 5 5' stroke='#c9b48a' stroke-width='2' stroke-linecap='round'/><path d='M26 33C17 25 10 15 6 2c10 4 18 14 22 28z' fill='#4f8f3a'/><path d='M38 33c9-8 16-18 20-31-10 4-18 14-22 28z' fill='#3d7a2e'/><path d='M29 33c-2-11-2-22 2-32 5 9 6 21 4 32z' fill='#69a845'/><path d='M28 32c4-9 10-17 17-23-1 9-5 17-11 24z' fill='#5a9a3c'/></svg>",
@@ -292,6 +305,18 @@ const friends=i=>ORDER.filter(j=>REL[i][j]===1);
 const foes=i=>ORDER.filter(j=>REL[i][j]===-1);
 const unclear=i=>ORDER.filter(j=>REL[i][j]===0);
 
+const REM=(5-PLANTS.length%5)%5;
+const LEGEND = REM>=3 || REM===0 ? `<div class="legend" aria-hidden="true" style="grid-column:${REM?"span "+REM:"1 / -1"}">
+        <span><b class="g">✓</b> dão-se bem: plantar juntas</span>
+        <span><b class="b">✗</b> não se dão: plantar afastadas</span>
+        <span><b>?</b> as fontes não concordam</span>
+        <span>sem marca: as fontes não indicam relação</span>
+      </div>` : `<div class="legend short" aria-hidden="true" style="grid-column:span ${REM}">
+        <span><b class="g">✓</b> dão-se bem</span>
+        <span><b class="b">✗</b> não se dão</span>
+        <span><b>?</b> há dúvidas</span>
+        <span>sem marca: nada indicado</span>
+      </div>`;
 function renderTray(){
   $("tray").innerHTML = ORDER.map(i=>{ const p=PLANTS[i];
     let cls="", mark="";
@@ -304,7 +329,7 @@ function renderTray(){
     } else if(bed.includes(i)) { cls="inbed"; mark="●"; }
     const state = mode==="explore" ? (i===sel?"escolhida":REL[sel][i]===1?"dá-se bem":REL[sel][i]===-1?"não se dá":REL[sel][i]===0?"as fontes não concordam":"sem relação") : (bed.includes(i)?"no canteiro":"");
     return `<button type="button" class="cell ${cls}" data-i="${i}" aria-pressed="${mode==="explore"?i===sel:bed.includes(i)}" aria-label="${p.n}${state?", "+state:""}">${icon(p)}<span class="nm">${p.n}</span>${mark?`<span class="mark" aria-hidden="true">${mark}</span>`:""}</button>`;
-  }).join("");
+  }).join("") + LEGEND;
   $("tray").querySelectorAll(".cell").forEach(b=>b.addEventListener("click",()=>tap(+b.dataset.i)));
 }
 
