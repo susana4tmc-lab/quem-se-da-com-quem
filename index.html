@@ -384,9 +384,9 @@ function renderBed(){
   }
   if(bed.length<2) verdict=`<div class="verdict mid">Escolhe pelo menos duas plantas no tabuleiro.</div>`;
   else if(bad.length) verdict=`<div class="verdict ko">Atenção: ${bad.length===1?"há um par":"há "+bad.length+" pares"} que não se dá bem neste canteiro.</div>`;
-  else if(good.length) verdict=`<div class="verdict ok">Bom canteiro! Nenhuma destas plantas se prejudica e ${good.length===1?"um par ajuda-se":good.length+" pares ajudam-se"}.</div>`;
+  else if(good.length) verdict=`<div class="verdict ok">Bom canteiro! Nenhum par é desaconselhado e ${good.length===1?"um par dá-se bem":good.length+" pares dão-se bem"}.</div>`;
   else if(doubt.length) verdict=`<div class="verdict mid">As fontes não concordam sobre este canteiro. Lê a nota abaixo.</div>`;
-  else verdict=`<div class="verdict mid">Nenhum par se prejudica, mas as fontes também não indicam nenhuma ajuda entre elas.</div>`;
+  else verdict=`<div class="verdict mid">Nenhum par é desaconselhado, mas as fontes também não indicam nenhum par que se dê bem.</div>`;
   const nm=i=>PLANTS[i].n;
   const total=good.length+bad.length+doubt.length+none.length;
   const parts=[]; if(good.length) parts.push(good.length+(good.length===1?" dá-se bem":" dão-se bem")); if(bad.length) parts.push(bad.length+(bad.length===1?" não se dá":" não se dão")); if(doubt.length) parts.push(doubt.length+" com dúvidas"); if(none.length) parts.push(none.length+" sem relação conhecida");
