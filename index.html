@@ -74,8 +74,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--good);outline-offse
 .verdict.ok{background:var(--good-soft);color:var(--good)}
 .verdict.ko{background:var(--bad-soft);color:var(--bad)}
 .verdict.mid{background:var(--tray);color:var(--ink)}
-.pairs{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.92rem}
+.pairs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92rem}
 .pairs li{display:flex;gap:8px;align-items:baseline}
+/* cada par numa linha própria: planta + planta e o resultado por baixo */
+.pairs li.pr{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:var(--tray);border-left:5px solid var(--line)}
+.pairs li.pr.g{border-left-color:var(--good)} .pairs li.pr.b{border-left-color:var(--bad)} .pairs li.pr.q{border-left-color:var(--muted)}
+.pairs .duo{display:flex;align-items:center;gap:6px;font-weight:700;flex-wrap:wrap}
+.pairs .duo .ico{width:1.5em;height:1.5em;display:inline-grid;place-items:center}
+.pairs .duo .ico svg{width:100%;height:100%}
+.pairs .plus{color:var(--muted);font-weight:400}
+.pairs .res{font-size:.88rem}
+.pairs li.pr.g .res{color:var(--good);font-weight:700} .pairs li.pr.b .res{color:var(--bad);font-weight:700} .pairs li.pr.n .res{color:var(--muted)}
 .pairs .s{font-weight:700;width:1.2em;text-align:center;flex:none}
 .pairs .g{color:var(--good)} .pairs .b{color:var(--bad)}
 .clear{align-self:flex-start;background:var(--tray);border:2px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
@@ -359,10 +368,10 @@ function renderExplore(){
 }
 
 function renderBed(){
-  const good=[], bad=[], doubt=[];
+  const good=[], bad=[], doubt=[], none=[];
   for(let a=0;a<bed.length;a++) for(let b=a+1;b<bed.length;b++){
     const v=REL[bed[a]][bed[b]], pair=[bed[a],bed[b]];
-    if(v===1) good.push(pair); else if(v===-1) bad.push(pair); else if(v===0) doubt.push(pair);
+    if(v===1) good.push(pair); else if(v===-1) bad.push(pair); else if(v===0) doubt.push(pair); else none.push(pair);
   }
   let verdict="";
   if(!checked){
@@ -379,14 +388,20 @@ function renderBed(){
   else if(doubt.length) verdict=`<div class="verdict mid">As fontes não concordam sobre este canteiro. Lê a nota abaixo.</div>`;
   else verdict=`<div class="verdict mid">Nenhum par se prejudica, mas as fontes também não indicam nenhuma ajuda entre elas.</div>`;
   const nm=i=>PLANTS[i].n;
+  const total=good.length+bad.length+doubt.length+none.length;
+  const parts=[]; if(good.length) parts.push(good.length+(good.length===1?" dá-se bem":" dão-se bem")); if(bad.length) parts.push(bad.length+(bad.length===1?" não se dá":" não se dão")); if(doubt.length) parts.push(doubt.length+" com dúvidas"); if(none.length) parts.push(none.length+" sem relação conhecida");
+  const resumo = bed.length>=2 ? `<p class="hint" style="margin:0">Com ${bed.length} plantas formam-se ${total} ${total===1?"par":"pares"}: ${parts.join(", ").replace(/, ([^,]*)$/," e $1")}.</p>` : "";
+  const duo=(a,b)=>`<span class="duo">${icon(PLANTS[a])}${nm(a)} <span class="plus">+</span> ${icon(PLANTS[b])}${nm(b)}</span>`;
   $("panel").innerHTML = `
     <div><p class="eyebrow">O meu canteiro</p><h2 style="font-size:1.5rem;margin-top:2px">Que plantas pomos juntas?</h2></div>
     <div class="bed">${bed.length?bed.map(i=>`<button type="button" class="slot" data-rm="${i}" aria-label="Tirar ${nm(i)}">${icon(PLANTS[i])}${nm(i)} <span class="x" aria-hidden="true">✕</span></button>`).join(""):`<p class="hint">Toca nas plantas do tabuleiro para as juntar (até 6).</p>`}</div>
     ${verdict}
-    ${(bad.length||good.length||doubt.length)?`<ul class="pairs">
-      ${bad.map(([a,b])=>`<li><span class="s b">✗</span><span>${nm(a)} e ${nm(b)} não se dão: plantar afastadas.</span></li>`).join("")}
-      ${doubt.map(([a,b])=>`<li><span class="s">?</span><span>${nm(a)} e ${nm(b)}: ${doubtTxt(a,b)}.</span></li>`).join("")}
-      ${good.map(([a,b])=>`<li><span class="s g">✓</span><span>${nm(a)} e ${nm(b)} dão-se bem.</span></li>`).join("")}
+    ${resumo}
+    ${total?`<ul class="pairs">
+      ${bad.map(([a,b])=>`<li class="pr b">${duo(a,b)}<span class="res">✗ não se dão: plantar afastadas</span></li>`).join("")}
+      ${doubt.map(([a,b])=>`<li class="pr q">${duo(a,b)}<span class="res">? ${doubtTxt(a,b)}</span></li>`).join("")}
+      ${good.map(([a,b])=>`<li class="pr g">${duo(a,b)}<span class="res">✓ dão-se bem: plantar juntas</span></li>`).join("")}
+      ${none.map(([a,b])=>`<li class="pr n">${duo(a,b)}<span class="res">sem marca: as fontes não indicam relação</span></li>`).join("")}
     </ul>`:""}
     ${bed.length?`<button type="button" class="clear" id="clear"><span aria-hidden="true">↺</span> Começar de novo</button>`:""}`;
   $("panel").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{ bed=bed.filter(i=>i!==+b.dataset.rm); checked=false; Sound.play("out"); render(); }));
