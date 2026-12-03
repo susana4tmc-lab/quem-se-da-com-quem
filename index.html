@@ -84,6 +84,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--good);outline-offse
 .pairs .duo .ico svg{width:100%;height:100%}
 .pairs .plus{color:var(--muted);font-weight:400}
 .pairs .res{font-size:.88rem}
+.pairs .why{font-size:.86rem;color:var(--ink)}
+.group.how h3{color:var(--good)}
+.hows{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.92rem}
 .pairs li.pr.g .res{color:var(--good);font-weight:700} .pairs li.pr.b .res{color:var(--bad);font-weight:700} .pairs li.pr.n .res{color:var(--muted)}
 .pairs .s{font-weight:700;width:1.2em;text-align:center;flex:none}
 .pairs .g{color:var(--good)} .pairs .b{color:var(--bad)}
@@ -190,7 +193,7 @@ footer a{color:inherit}
     <h3 class="eyebrow" id="refsT">Referências</h3>
     <ul>
       <li>Município de Oeiras. (2023). <i>Quadro consociações de plantas</i> [Documento PDF]. Oeiras: Câmara Municipal de Oeiras (Oeiras Valley). Fonte principal das relações entre as 25 hortícolas.</li>
-      <li>Fontes das relações do manjericão, calêndula, capuchinha, alecrim, borragem, milho, funcho, salsa e coentros, e dos pares marcados com «?», em que as fontes não concordam:
+      <li>Fontes das relações do manjericão, calêndula, capuchinha, alecrim, borragem, milho, funcho, salsa e coentros, dos pares marcados com «?», em que as fontes não concordam, e das explicações «Como se ajudam» (sobretudo ATTRA, Oregon State e University of Minnesota):
         <ul>
           <li>Bund für Umwelt und Naturschutz Deutschland (BUND, Federação Alemã para o Ambiente e a Proteção da Natureza). (2026). <i>Mischkultur: Gute und schlechte Nachbarn</i> [Consociação: bons e maus vizinhos]. Berlim: BUND. Disponível em: <a href="https://www.bund.net/fileadmin/user_upload_bund/publikationen/naturnahes-gaertnern/Mischkultur-Gemuese-BUND.pdf" target="_blank" rel="noopener">https://www.bund.net/fileadmin/user_upload_bund/publikationen/naturnahes-gaertnern/Mischkultur-Gemuese-BUND.pdf</a></li>
           <li>Hoidal, N. (2026). <i>Companion planting in home gardens</i> [revisto em 2026]. Saint Paul, Minnesota, Estados Unidos: University of Minnesota Extension (serviço de extensão da Universidade do Minnesota). Disponível em: <a href="https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens" target="_blank" rel="noopener">https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens</a></li>
@@ -356,6 +359,28 @@ function renderTray(){
 
 function chip(j){ const p=PLANTS[j]; return `<button type="button" data-go="${j}">${icon(p)}${p.n}</button>`; }
 
+// «Como se ajudam»: só quando uma fonte explica o mecanismo (ATTRA, Oregon State, Minnesota, UC Davis).
+// Nos outros pares as fontes só dizem que são compatíveis.
+const ART={13:"A ervilha",15:"A fava",16:"O feijão",17:"O feijão-verde",25:"O manjericão",27:"A capuchinha",28:"O alecrim",29:"A borragem",30:"O milho",33:"A salsa",34:"Os coentros",2:"O alho",9:"A cebola",3:"O alho-francês"};
+const LEG=[13,15,16,17], ALLIUM=[2,3,9], BRASS=[8,11,32,23,19];
+function how(a,b){
+  const has=(x,list)=>list.includes(x), pick=(list)=>has(a,list)?[a,b]:has(b,list)?[b,a]:null;
+  let h,o;
+  if((a===30&&has(b,[16,17]))||(b===30&&has(a,[16,17]))) return "O feijão trepa pelo pé de milho, que lhe serve de tutor, e enriquece o solo em azoto, que alimenta o milho.";
+  if((a===30&&has(b,[0,12]))||(b===30&&has(a,[0,12]))) return "As folhas largas da "+(has(a,[0])||has(b,[0])?"abóbora":"curgete")+" cobrem o solo à volta do milho: guardam a humidade e travam as ervas daninhas.";
+  if((a===10&&has(b,ALLIUM))||(b===10&&has(a,ALLIUM))){ [h]=pick(ALLIUM); return "O cheiro forte "+(h===9?"da cebola":h===2?"do alho":"do alho-francês")+" confunde a mosca da cenoura, que não encontra a cenoura."; }
+  if((a===24&&b===25)||(a===25&&b===24)) return "O manjericão ajuda a afastar a mosca-branca e outros insetos do tomateiro.";
+  if((h=pick([27]))) return "A capuchinha atrai os pulgões para si e poupa a planta vizinha.";
+  if((h=pick([29]))) return "As flores da borragem chamam abelhas, que ajudam a polinizar a planta vizinha.";
+  if((h=pick([33]))) return "As flores da salsa chamam vespas predadoras, que comem lagartas e outras pragas.";
+  if((h=pick([34]))) return "Os coentros chamam insetos úteis e podem afastar pulgões e mosca-branca.";
+  if((h=pick([25]))) return "O cheiro do manjericão ajuda a afastar insetos da planta vizinha.";
+  if((h=pick([28]))) return "O cheiro forte do alecrim ajuda a afastar insetos que atacam a planta vizinha.";
+  if((h=pick(ALLIUM)) && has(h[1],BRASS.concat([18,7,1,24]))) return ART[h[0]]+" tem um cheiro forte que ajuda a afastar pragas da planta vizinha.";
+  if((h=pick(LEG)) && !has(h[1],LEG)) return ART[h[0]]+" enriquece o solo em azoto, um alimento de que a planta vizinha precisa para crescer.";
+  return "";
+}
+
 function renderExplore(){
   const p=PLANTS[sel], f=friends(sel), x=foes(sel), u=unclear(sel);
   $("panel").innerHTML = `
@@ -363,7 +388,8 @@ function renderExplore(){
       <div><h2>${p.n}</h2><p>${p.t||"Toca noutra planta do tabuleiro para a ver."}</p></div></div>
     <div class="group good"><h3>✓ Dá-se bem com (${f.length})</h3>${f.length?`<div class="chips">${f.map(chip).join("")}</div>`:`<p class="none">As fontes não indicam nenhuma.</p>`}</div>
     <div class="group bad"><h3>✗ Não se dá com (${x.length})</h3>${x.length?`<div class="chips">${x.map(chip).join("")}</div>`:`<p class="none">As fontes não indicam nenhuma.</p>`}</div>
-    ${u.map(j=>`<p class="warn"><b>${PLANTS[j].n}:</b> ${doubtTxt(sel,j)}. Na dúvida, plantar afastadas.</p>`).join("")}`;
+    ${u.map(j=>`<p class="warn"><b>${PLANTS[j].n}:</b> ${doubtTxt(sel,j)}. Na dúvida, plantar afastadas.</p>`).join("")}
+    ${(()=>{ const hs=f.map(j=>[j,how(sel,j)]).filter(x=>x[1]); return hs.length?`<div class="group how"><h3>Como se ajudam</h3><ul class="hows">${hs.map(([j,t])=>`<li><b>${PLANTS[j].n}:</b> ${t}</li>`).join("")}</ul>${hs.length<f.length?`<p class="none">Nas outras amigas, as fontes dizem que se dão bem, mas não explicam porquê.</p>`:""}</div>`:""; })()}`;
   $("panel").querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{ const j=+b.dataset.go; relSound([REL[sel][j]]); sel=j; render(); }));
 }
 
@@ -390,7 +416,7 @@ function renderBed(){
   const nm=i=>PLANTS[i].n;
   const total=good.length+bad.length+doubt.length+none.length;
   const parts=[]; if(good.length) parts.push(good.length+(good.length===1?" dá-se bem":" dão-se bem")); if(bad.length) parts.push(bad.length+(bad.length===1?" não se dá":" não se dão")); if(doubt.length) parts.push(doubt.length+" com dúvidas"); if(none.length) parts.push(none.length+" sem relação conhecida");
-  const resumo = bed.length>=2 ? `<p class="hint" style="margin:0">Com ${bed.length} plantas formam-se ${total} ${total===1?"par":"pares"}: ${parts.join(", ").replace(/, ([^,]*)$/," e $1")}.</p>` : "";
+  const resumo = bed.length>=2 ? `<p class="hint" style="margin:0">Com ${bed.length} plantas formam-se ${total} ${total===1?"par":"pares"}: ${parts.join(", ").replace(/, ([^,]*)$/," e $1")}.</p>${good.length?`<p class="hint" style="margin:0">«Dão-se bem» quer dizer que as fontes aconselham plantá-las juntas. Quando se sabe como se ajudam, explicamos.</p>`:""}` : "";
   const duo=(a,b)=>`<span class="duo">${icon(PLANTS[a])}${nm(a)} <span class="plus">+</span> ${icon(PLANTS[b])}${nm(b)}</span>`;
   $("panel").innerHTML = `
     <div><p class="eyebrow">O meu canteiro</p><h2 style="font-size:1.5rem;margin-top:2px">Que plantas pomos juntas?</h2></div>
@@ -400,7 +426,7 @@ function renderBed(){
     ${total?`<ul class="pairs">
       ${bad.map(([a,b])=>`<li class="pr b">${duo(a,b)}<span class="res">✗ não se dão: plantar afastadas</span></li>`).join("")}
       ${doubt.map(([a,b])=>`<li class="pr q">${duo(a,b)}<span class="res">? ${doubtTxt(a,b)}</span></li>`).join("")}
-      ${good.map(([a,b])=>`<li class="pr g">${duo(a,b)}<span class="res">✓ dão-se bem: plantar juntas</span></li>`).join("")}
+      ${good.map(([a,b])=>{ const t=how(a,b); return `<li class="pr g">${duo(a,b)}<span class="res">✓ dão-se bem: plantar juntas</span><span class="why">${t?"Como se ajudam: "+t:"As fontes não explicam porquê."}</span></li>`; }).join("")}
       ${none.map(([a,b])=>`<li class="pr n">${duo(a,b)}<span class="res">sem marca: as fontes não indicam relação</span></li>`).join("")}
     </ul>`:""}
     ${bed.length?`<button type="button" class="clear" id="clear"><span aria-hidden="true">↺</span> Começar de novo</button>`:""}`;
