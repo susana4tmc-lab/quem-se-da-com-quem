@@ -214,7 +214,7 @@ footer a{color:inherit}
       </li>
       <li>Agrupamento de Escolas João Villaret, Escola Básica do Fanqueiro e Unidade de Cuidados na Comunidade (UCC) de Loures. (2026). <i>Mercado “À Mão de Semear”: Manual de apoio ao professor do 1.º ciclo do ensino básico. Fichas de atividade cruzadas com as Aprendizagens Essenciais</i>. Loures. Ficha 15 (Plantas Companheiras) e Anexo J. Fonte das notas sobre as ervas, flores e milho.</li>
     </ul>
-    <p style="margin:6px 0 0">Meses de sementeira e plantação: fontes indicadas no <a href="https://calendario-da-horta.vercel.app/#referencias" target="_blank" rel="noopener">Calendário do Mercado – Borda d’Água</a>.</p>
+    <p style="margin:6px 0 0">Meses de sementeira e plantação: fontes indicadas no <a href="https://calendario-da-horta.vercel.app/#referencias" target="_blank" rel="noopener">Calendário do Mercado – Almanaque da Terra</a>.</p>
     <p style="margin:6px 0 0">Endereços consultados em outubro e dezembro de 2026.</p>
   </section>
 
@@ -277,7 +277,7 @@ const MES=["","Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov",
 const MESK=["","janeiro","fevereiro","marco","abril","maio","junho","","","setembro","outubro","novembro","dezembro"];
 const mesChips=l=>l.map(m=>MESK[m]?`<a href="${CAL}/#${MESK[m]}" target="_blank" rel="noopener">${MES[m]}</a>`:`<span>${MES[m]}</span>`).join("");
 function when(p){ const w=WHEN[p.n]; if(!w) return "";
-  return `<div class="group when"><h3>Quando se planta</h3>${w[0].length?`<div class="mrow"><b>Semear</b><div class="mchips">${mesChips(w[0])}</div></div>`:""}${w[1].length?`<div class="mrow"><b>Plantar</b><div class="mchips">${mesChips(w[1])}</div></div>`:""}<p class="none">Toca num mês para o abrir no <a href="${CAL}" target="_blank" rel="noopener">Calendário do Mercado – Borda d’Água</a>. Datas para o litoral de Portugal continental.</p></div>`; }
+  return `<div class="group when"><h3>Quando se planta</h3>${w[0].length?`<div class="mrow"><b>Semear</b><div class="mchips">${mesChips(w[0])}</div></div>`:""}${w[1].length?`<div class="mrow"><b>Plantar</b><div class="mchips">${mesChips(w[1])}</div></div>`:""}<p class="none">Toca num mês para o abrir no <a href="${CAL}" target="_blank" rel="noopener">Calendário do Mercado – Almanaque da Terra</a>. Datas para o litoral de Portugal continental.</p></div>`; }
 
 const N = PLANTS.length;
 const REL = Array.from({length:N},()=>new Array(N).fill(null));
