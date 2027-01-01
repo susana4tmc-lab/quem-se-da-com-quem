@@ -68,6 +68,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--good);outline-offse
 .mchips{display:flex;flex-wrap:wrap;gap:5px}
 .mchips a,.mchips span{background:var(--tray);color:var(--ink);border-radius:99px;padding:3px 10px;font-weight:700;font-size:.85rem;text-decoration:none}
 .mchips a:hover{outline:2px solid var(--good)}
+.dgrid{display:grid;grid-template-columns:44px minmax(70px,130px) 44px;align-items:center;justify-items:center;margin:4px 0}
+.dp{width:44px;height:44px;display:grid;place-items:center;font-size:1.9rem;line-height:1} .dp svg,.dp img{width:36px;height:36px}
+.dh{width:100%;border-top:2px dashed var(--good);position:relative;height:0} .dh b{position:absolute;left:50%;top:-1.55em;transform:translateX(-50%);white-space:nowrap;font-size:.9rem}
+.dv{height:46px;border-left:2px dashed var(--good);position:relative} .dv b{position:absolute;left:10px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:.9rem}
 .when .none a{color:inherit;font-weight:700}
 .none{color:var(--muted);font-size:.9rem;margin:0}
 .hint{color:var(--muted);font-size:.85rem;margin:0}
@@ -216,6 +220,7 @@ footer a{color:inherit}
       </li>
       <li>Agrupamento de Escolas João Villaret, Escola Básica do Fanqueiro e Unidade de Cuidados na Comunidade (UCC) de Loures. (2026). <i>Mercado “À Mão de Semear”: Manual de apoio ao professor do 1.º ciclo do ensino básico. Fichas de atividade cruzadas com as Aprendizagens Essenciais</i>. Loures. Ficha 15 (Plantas Companheiras) e Anexo J. Fonte das notas sobre as ervas, flores e milho.</li>
     </ul>
+    <p style="margin:6px 0 0">Distâncias de plantação: Hortas Urbanas de Setúbal, <i>Manual de horticultura</i>, Quadro 4 (abóbora, alface, alho, cebola, cenoura, couves, fava e pimento); Governo dos Açores, <i>Manual de fichas de cultura em modo de produção biológico</i> (alho-francês, batata, batata-doce, beterraba, curgete, morango e rúcula); universidades da Califórnia, do Maine, da Carolina do Norte e de Maryland (restantes hortícolas, milho, borragem e ervas); Royal Horticultural Society (alecrim, calêndula, capuchinha e rabanete).</p>
     <p style="margin:6px 0 0">Meses de sementeira e plantação: fontes indicadas no <a href="https://calendario-da-horta.vercel.app/#referencias" target="_blank" rel="noopener">Calendário do Mercado – Almanaque da Terra</a>.</p>
     <p style="margin:6px 0 0">Endereços consultados em outubro e dezembro de 2026.</p>
   </section>
@@ -275,6 +280,16 @@ const doubtTxt=(a,b)=>DOUBT[Math.min(a,b)+"-"+Math.max(a,b)]||"as fontes não co
 
 // Meses em que se semeia [0] e se planta [1] cada planta: iguais aos do Calendário do Mercado (litoral de Portugal continental).
 const WHEN = {"Abóbora":[[4,5,6],[]],"Alface":[[2,3,4,8,9,10,11],[3,4,5,9,10,11,12]],"Alho":[[],[10,11,12]],"Alho-francês":[[2,3,4,5],[5,6,7]],"Batata":[[],[2,3,4]],"Batata-doce":[[],[5,6]],"Beringela":[[2,3],[4,5]],"Beterraba":[[2,3,4,5,6,7,8],[]],"Brócolos":[[5,6,7],[7,9]],"Cebola":[[9,10],[1,2,11,12]],"Cenoura":[[2,3,4,5,6,7,8],[]],"Couves":[[5,6,7],[7,9]],"Curgete":[[4,5,6,7],[]],"Ervilha":[[1,2,3,10,11,12],[]],"Espinafres":[[1,2,3,9,10,11,12],[]],"Fava":[[10,11,12],[]],"Feijão":[[4,5,6,7,8],[]],"Feijão-verde":[[4,5,6,7],[]],"Morango":[[],[4,9,10]],"Nabo":[[1,2,3,4,5,6,7,8,9],[]],"Pepino":[[4,5,6],[]],"Pimento":[[2,3],[4,5]],"Rabanete":[[2,3,4,5,8,9,10,11],[]],"Rúcula":[[2,3,4,5,8,9,10],[]],"Tomate":[[2,3],[4,5]],"Manjericão":[[3,4,5],[5,6]],"Calêndula":[[2,3,4,9,10,11],[]],"Capuchinha":[[3,4,5,6],[]],"Alecrim":[[3,4,5,6,7],[]],"Borragem":[[2,3,4,5,6,7],[]],"Milho":[[4,5,6],[]],"Funcho":[[6,7,8,9],[]],"Couve-roxa":[[2,3,4,5,6,7,8],[]],"Salsa":[[2,3,4,5,9,10],[]],"Coentros":[[2,3,4,5,9,10,11],[]]};
+// Distâncias em centímetros: [entre plantas na mesma linha, entre linhas]. Fontes em Referências.
+const DIST = {"Abóbora":[100,150],"Alface":[25,30],"Alho":[10,20],"Alho-francês":[15,30],"Batata":[30,50],"Batata-doce":[30,80],"Beringela":[45,90],"Beterraba":[10,30],"Brócolos":[45,60],"Cebola":[10,20],"Cenoura":[10,30],"Couves":[40,60],"Curgete":[60,100],"Ervilha":[5,50],"Espinafres":[10,30],"Fava":[10,40],"Feijão":[10,60],"Feijão-verde":[10,60],"Morango":[30,25],"Nabo":[10,30],"Pepino":[60,120],"Pimento":[40,50],"Rabanete":[3,15],"Rúcula":[10,30],"Tomate":[50,80],"Manjericão":[30,30],"Calêndula":[30,30],"Capuchinha":[30,30],"Alecrim":[60,60],"Borragem":[30,45],"Milho":[30,75],"Funcho":[30,30],"Couve-roxa":[40,60],"Salsa":[15,30],"Coentros":[15,20]};
+function dist(p){ const d=DIST[p.n]; if(!d) return "";
+  const m=x=>x>=100?`${String(x/100).replace(".",",")} m`:`${x} cm`, ic=`<span class="dp" aria-hidden="true">${icon(p)}</span>`;
+  return `<div class="group dist"><h3>A que distância se planta</h3>
+    <div class="dgrid" role="img" aria-label="${m(d[0])} entre plantas na mesma linha e ${m(d[1])} entre linhas">
+      ${ic}<span class="dh"><b>${m(d[0])}</b></span>${ic}
+      <span class="dv"><b>${m(d[1])}</b></span><span></span><span></span>
+      ${ic}<span></span>${ic}</div>
+    <p class="none"><b>${m(d[0])}</b> entre plantas na mesma linha e <b>${m(d[1])}</b> entre linhas. ${d[0]<=10?"Semeia-se mais junto e depois arrancam-se algumas, até ficar esta distância. ":""}São valores aproximados, mudam com a variedade: confirma no pacote das sementes.</p></div>`; }
 const CAL="https://calendario-da-horta.vercel.app";
 const MES=["","Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 const MESK=["","janeiro","fevereiro","marco","abril","maio","junho","","","setembro","outubro","novembro","dezembro"];
@@ -407,6 +422,7 @@ function renderExplore(){
     <div class="hero"><span class="big" aria-hidden="true">${p.e||svgOf(p)}</span>
       <div><h2>${p.n}</h2><p>${p.t||"Toca noutra planta do tabuleiro para a ver."}</p></div></div>
     ${when(p)}
+    ${dist(p)}
     <div class="group good"><h3>✓ Dá-se bem com (${f.length})</h3>${f.length?`<div class="chips">${f.map(chip).join("")}</div>`:`<p class="none">As fontes não indicam nenhuma.</p>`}</div>
     <div class="group bad"><h3>✗ Não se dá com (${x.length})</h3>${x.length?`<div class="chips">${x.map(chip).join("")}</div>`:`<p class="none">As fontes não indicam nenhuma.</p>`}</div>
     ${u.map(j=>`<p class="warn"><b>${PLANTS[j].n}:</b> ${doubtTxt(sel,j)}. Na dúvida, plantar afastadas.</p>`).join("")}
